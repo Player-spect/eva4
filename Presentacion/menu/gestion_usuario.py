@@ -1,6 +1,5 @@
 from DAO.usuario_DAO import registrar_usuario, mostrar_usuarios, buscar_usuario, modificar_usuario, eliminar_usuario, generate_psw
 
-
 from Presentacion.menu.clear_terminal import clear_terminal
 
 
@@ -33,7 +32,7 @@ Seleccione una Opcion: """)
             case '3':
                 clear_terminal()
                 try:
-                    usuario = int(input('Ingrese el ID del usuario: '))
+                    usuario = input('Ingrese el ID del usuario: ')
                     data = buscar_usuario(usuario)
 
                     if data:
@@ -48,31 +47,28 @@ Seleccione una Opcion: """)
                 clear_terminal()
 
                 try:
+                    mostrar_usuarios()
                     usuario = int(input(colored("[+] Introduce el ID del usuario a editar: ", 'green')))
 
-                    nombre_a, apellido_a, correo_a, telefono_a, salario_a = buscar_usuario(usuario)
-
+                    nombre_a, apellido_a, correo_a, telefono_a, _, _, _= buscar_usuario(usuario)
                     nombre = input(colored('\n[+] Ingresa el nombre: ', 'grey'))
                     apellido = input(colored('[+] Ingresa el Apellido: ', 'grey'))
                     correo = input(colored('[+] Ingresa el Correo: ', 'grey'))
                     telefono = input(colored('[+] Ingresa el telefono: ', 'grey'))
-                    salario = input(colored('[+] Ingresa el Salario: ', 'grey'))
-
 
                     nombre = nombre.strip() if nombre.strip() != "" else nombre_a
                     apellido = apellido.strip() if apellido.strip() != "" else apellido_a
                     correo = correo.strip() if correo.strip() != "" else correo_a
                     telefono = telefono.strip() if telefono.strip() != "" else telefono_a
-                    salario = salario.strip() if salario.strip() != "" else salario_a
 
                     question = input('Quieres Cambiar la clave? S/N: ').upper()
 
                     if question == 'S':
                         psw = generate_psw()
 
-                        datos = [nombre, apellido, correo, telefono, salario, psw]
+                        datos = [nombre, apellido, correo, telefono, psw]
                     else:
-                        datos = [nombre, apellido, correo, telefono, salario]
+                        datos = [nombre, apellido, correo, telefono]
 
                     if modificar_usuario(id_usuario=usuario, user=datos):
                         print(colored('\n[+] Usuario Modificado Con exito\n', 'green'))
@@ -81,10 +77,11 @@ Seleccione una Opcion: """)
                         print(colored('\n[+] Error al Modificar el Usuario\n', 'red'))
 
                 except ValueError:
-                    print('ID invalido. Intente Nuevamente')
+                    print('\n[!] ID invalido. Intente Nuevamente')
 
             case '5':
                 clear_terminal()
+                mostrar_usuarios()
                 employee_id = int(input(colored('[+] Ingresa El ID del Usuario a Eliminar: ')))
 
                 if buscar_usuario(employee_id):

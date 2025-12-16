@@ -35,7 +35,7 @@ Seleccione una opción: """)
             case '6':
                 gestion_proyectos()
             case '7':
-                print('\n[+] Hasta luego...\n\n')
+                print('\n[+] Hasta luego...')
                 return None
 
             case _:

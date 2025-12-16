@@ -1,4 +1,5 @@
 from DAO.empleado_DAO import registrar_empleado, mostrar_empleados, buscar_empleados, modificar_empleado, eliminar_empleado
+
 from Presentacion.menu.clear_terminal import clear_terminal
 
 from termcolor import colored
@@ -30,7 +31,7 @@ Seleccione una Opcion: """)
             case '3':
                 clear_terminal()
                 try:
-                    employee_name = int(input('Ingrese el nombre del empleado: '))
+                    employee_name = int(input('Ingrese el ID del empleado: '))
                     data = buscar_empleados(employee_name)
 
                     if data:
@@ -44,21 +45,31 @@ Seleccione una Opcion: """)
                     mostrar_empleados()
                     employee_name = int(input(colored("[+] Introduce el ID del empleado a editar: ", 'green')))
 
-                    nombre = input(colored('\n[+] Ingresa el nombre: ', 'grey'))
-                    apellido = input(colored('[+] Ingresa el Apellido: ', 'grey'))
-                    correo = input(colored('[+] Ingresa el Correo: ', 'grey'))
-                    telefono = input(colored('[+] Ingresa el telefono: ', 'grey'))
-                    salario = input(colored('[+] Ingresa el Salario: ', 'grey'))
+                    nombre_a, apellido_a, telefono_a, _, salario_a, _, _= buscar_empleados(employee_name)
+                    nombre = input(colored('\n[+] Ingresa el nuevo nombre: ', 'grey'))
+                    apellido = input(colored('[+] Ingresa el nuevo Apellido: ', 'grey'))
+                    telefono = input(colored('[+] Ingresa el nuevo Telefono: ', 'grey'))
+                    salario = input(colored('[+] Ingresa el nuevo Salario: ', 'grey'))
 
-                    if modificar_empleado(id_empleado=employee_name, empleado=(nombre,apellido, correo, telefono, salario)):
+                    nombre = nombre.strip() if nombre.strip() != "" else nombre_a
+                    apellido = apellido.strip() if apellido.strip() != "" else apellido_a
+                    telefono = telefono.strip() if telefono.strip() != "" else telefono_a
+                    salario = salario if salario_a != "" else salario_a
+
+                    datos = [nombre,apellido,telefono,salario]
+
+                    if modificar_empleado(id_empleado=employee_name, empleado=datos):
                         print(colored('\n[+] Empleado Modificado Con exito\n','green'))
 
                     else:
-                        print(colored('\n[+] Error al Modificar el Empleado\n','red'))
+                        print(colored('\n[!] Error al Modificar el Empleado\n','red'))
+
                 except ValueError:
-                    print('ID invalido. Intente Nuevamente')
+                    print('[!] ID invalido. Intente Nuevamente')
+
             case '5':
                 clear_terminal()
+                mostrar_empleados()
                 employee_id = int(input(colored('[+] Ingresa El ID del Empleado a Eliminar: ')))
 
                 if buscar_empleados(employee_id):

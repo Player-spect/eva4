@@ -3,5 +3,5 @@ def clear_terminal():
     system = os.name
     if system == 'nt':
         os.system('cls')
-    elif system == 'unix':
+    elif system == 'posix':
         os.system('clear')

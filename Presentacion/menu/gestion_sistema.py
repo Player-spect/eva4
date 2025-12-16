@@ -1,10 +1,12 @@
 from DAO.sistema_DAO import asignar_empleado_departamento,quitar_empleado_departamento,asignar_empleado_proyecto,quitar_empleado_proyecto,registrar_horas
 from termcolor import colored
 from Presentacion.menu.clear_terminal import clear_terminal
+from DAO.empleado_DAO import mostrar_empleados
+from DAO.proyecto_DAO import mostrar_proyectos
 
 def gestion_sistema():
     while True:
-        option = input(f"""{'='*35}\n{'GESTIÓN DEL SISTEMA':^35}\n{'='*35}
+        option = input(f"""\n{'='*35}\n{'GESTIÓN DEL SISTEMA':^35}\n{'='*35}
 1. Asignar Empleado a Departamento
 2. Quitar Empleado a Departamento
 3. Asignar Empleado a Proyecto
@@ -23,17 +25,21 @@ Seleccione una opción: """)
             case '3':
                 clear_terminal()
                 try:
+                    mostrar_empleados()
                     id_empleado= int(input('[+] ID del empleado: '))
+                    mostrar_proyectos()
                     id_proyecto= int(input('[+] ID del proyecto: '))
 
                     if asignar_empleado_proyecto(id_empleado,id_proyecto):
-                        print(colored('Empleado asignado al proyecto correctamente', 'green'))
+                        print(colored('[+] Empleado asignado al proyecto correctamente', 'green'))
                 except ValueError:
-                    print(colored('Id invalido', 'red'))
+                    print(colored('[!] Id invalido', 'red'))
             case '4':
                 clear_terminal()
                 try:
+                    mostrar_empleados()
                     id_empleado= int(input('[+] ID del empleado: '))
+                    mostrar_proyectos()
                     id_proyecto= int(input('[+] ID del proyecto: '))
 
                     if quitar_empleado_proyecto(id_empleado, id_proyecto):

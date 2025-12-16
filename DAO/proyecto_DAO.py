@@ -1,19 +1,13 @@
 from DTO.Proyecto import Proyecto
 from DAO.Conn import Connection
-from dotenv import load_dotenv
 from termcolor import colored
+from config import DB_CONF
 import os
-
-load_dotenv()
-host = os.getenv("DB_HOST")
-user = os.getenv("DB_USER")
-psw = os.getenv("DB_PASSWORD")
-db = os.getenv("DB_NAME")
 
 def registrar_proyecto( proyecto: Proyecto) -> bool:
         conn = None
         try:
-            conn = Connection(host, user, psw, db)
+            conn = Connection(**DB_CONF)
             query = """
             INSERT INTO ecotech_solutions.proyectos
             (nombre, descripcion, fecha_inicio)
@@ -38,7 +32,7 @@ def mostrar_proyectos() -> None:
         conn = None
 
         try:
-            conn = Connection(host, user, psw, db)
+            conn = Connection(**DB_CONF)
             query = """
             SELECT id, nombre, descripcion, fecha_inicio
             FROM ecotech_solutions.proyectos;
@@ -51,9 +45,10 @@ def mostrar_proyectos() -> None:
 
             for fila in data:
                 print(colored(
-                    f'ID: {fila[0]} || {fila[1]} || {fila[2]} || Fecha Inicio: {fila[3]}',
+                    f'\nID: {fila[0]} || {fila[1]} || {fila[2]} || Fecha Inicio: {fila[3]}',
                     'cyan'
                 ))
+            print()
 
         except Exception as e:
             print(colored(f'[+] Error en la base de datos {e}', 'red'))
@@ -65,7 +60,7 @@ def mostrar_proyectos() -> None:
 def buscar_proyecto( id_proyecto: int):
         conn = None
         try:
-            conn = Connection(host=host, password=psw, db=db, user=user)
+            conn = Connection(**DB_CONF)
             query = """
             SELECT id, nombre, descripcion, fecha_inicio
             FROM ecotech_solutions.proyectos
@@ -85,7 +80,7 @@ def buscar_proyecto( id_proyecto: int):
 def modificar_proyecto( id_proyecto: int, proyecto: Proyecto) -> bool:
         conn = None
         try:
-            conn = Connection(host, user, psw, db)
+            conn = Connection(**DB_CONF)
             query = """
             UPDATE ecotech_solutions.proyectos
             SET nombre=%s,
@@ -110,7 +105,7 @@ def modificar_proyecto( id_proyecto: int, proyecto: Proyecto) -> bool:
 def eliminar_proyecto( id_proyecto: int) -> bool:
         conn = None
         try:
-            conn = Connection(host, user, psw, db)
+            conn = Connection(**DB_CONF)
 
             query = "DELETE FROM ecotech_solutions.proyectos WHERE id=%s"
             conn.execute_query(query=query, params=(id_proyecto,))

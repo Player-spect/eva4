@@ -4,6 +4,3 @@ class Proyecto:
         self.nombre = nombre
         self.descripcion = descripcion
         self.fecha_inicio = fecha_inicio
-
-    def str(self):
-        return f"Proyecto {self.id_proyecto} - {self.nombre} | Inicio: {self.fecha_inicio}"

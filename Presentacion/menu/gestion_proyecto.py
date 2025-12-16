@@ -6,7 +6,7 @@ from termcolor import colored
 
 def gestion_proyectos():
     while True:
-        option = input(f"""{'='*30}\n{'GESTION DE PROYECTOS':^30}\n{'='*30}
+        option = input(f"""\n{'='*30}\n{'GESTION DE PROYECTOS':^30}\n{'='*30}
 1. Registrar Proyecto
 2. Mostrar Proyectos
 3. Buscar Proyecto
@@ -39,11 +39,12 @@ Seleccione una Opcion: """)
                     id_proyecto= int(input('[+] ID del proyecto: '))
                     data= buscar_proyecto(id_proyecto)
                     if data:
-                        print(colored(f'ID: {data[0]} || {data[1]} || {data[2]} || Fecha inicio: {data[3]}', 'blue'))
+                        print(colored(f'\nID: {data[0]} || {data[1]} || {data[2]} || Fecha inicio: {data[3]}', 'blue'))
                     else:
                         print(colored('[!] Proyecto no encontrado','yellow'))
                 except ValueError:
                     print(colored('[!] ID invalido', 'red'))
+
             case '4':
                 clear_terminal()
                 try:
@@ -60,9 +61,11 @@ Seleccione una Opcion: """)
                         print(colored('\n[!] Error al modificar el proyecto\n', 'red'))
                 except ValueError:
                     print(colored('[!] ID invalido', 'red'))
+
             case '5':
                 clear_terminal()
                 try:
+                    mostrar_proyectos()
                     id_proyecto= int(input('[+] ID del proyecto a eliminar: '))
                     if eliminar_proyecto(id_proyecto):
                         print(colored('\n[+] Proyecto eliminado con éxito\n', 'green'))
@@ -70,6 +73,7 @@ Seleccione una Opcion: """)
                         print(colored('\n[!] Error al eliminado el proyecto\n', 'red'))
                 except ValueError:
                     print(colored('[!] ID invalido', 'red'))
+
             case '6':
                 return
             case _:

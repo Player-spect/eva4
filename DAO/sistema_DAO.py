@@ -1,21 +1,20 @@
 from DAO.Conn import Connection
-from dotenv import load_dotenv
+from DAO.empleado_DAO import mostrar_empleados
+from DAO.departamento_DAO import mostrar_departamentos
+from DAO.proyecto_DAO import mostrar_proyectos
 from termcolor import colored
-import os
-
-load_dotenv()
-host = os.getenv("DB_HOST")
-user = os.getenv("DB_USER")
-psw = os.getenv("DB_PASSWORD")
-db = os.getenv("DB_NAME")
+from config import DB_CONF
+import datetime
 
 def asignar_empleado_departamento():
     conn = None
     try:
+        mostrar_empleados()
         id_empleado = int(input("ID del empleado: "))
+        mostrar_departamentos()
         id_departamento = int(input("ID del departamento: "))
 
-        conn = Connection(host, user, psw, db)
+        conn = Connection(**DB_CONF)
         query = """
         UPDATE ecotech_solutions.empleados
         SET departamento_id = %s
@@ -39,9 +38,10 @@ def asignar_empleado_departamento():
 def quitar_empleado_departamento():
     conn = None
     try:
+        mostrar_empleados()
         id_empleado = int(input("ID del empleado: "))
 
-        conn = Connection(host, user, psw, db)
+        conn = Connection(**DB_CONF)
         query = """
         UPDATE ecotech_solutions.empleados
         SET departamento_id = NULL
@@ -64,9 +64,9 @@ def quitar_empleado_departamento():
 def asignar_empleado_proyecto(id_empleado: int, id_proyecto: int) -> bool:
     conn = None
     try:
-        conn = Connection(host, user, psw, db)
+        conn = Connection(**DB_CONF)
         query = """
-        INSERT INTO emp_pro (id_empleado, id_proyecto)
+        INSERT INTO ecotech_solutions.emp_pro (id_empleado, id_proyecto)
         VALUES (%s, %s)
         """
         conn.execute_query(query=query, params=(id_empleado, id_proyecto))
@@ -83,10 +83,10 @@ def asignar_empleado_proyecto(id_empleado: int, id_proyecto: int) -> bool:
 def quitar_empleado_proyecto(id_empleado: int, id_proyecto: int) -> bool:
     conn = None
     try:
-        conn = Connection(host, user, psw, db)
+        conn = Connection(**DB_CONF)
 
         query = """
-        DELETE FROM emp_pro
+        DELETE FROM ecotech_solutions.emp_pro
         WHERE id_empleado = %s AND id_proyecto = %s
         """
         conn.execute_query(query=query, params=(id_empleado, id_proyecto))
@@ -104,14 +104,16 @@ def quitar_empleado_proyecto(id_empleado: int, id_proyecto: int) -> bool:
 def registrar_horas():
     conn = None
     try:
-        conn = Connection(host, user, psw, db)
+        conn = Connection(**DB_CONF)
 
         while True:
             id_empleado = int(input("ID del empleado: "))
+            mostrar_proyectos()
             id_proyecto = int(input("ID del proyecto: "))
-            fecha = input("Fecha (YYYY-MM-DD): ")
             horas = int(input("Horas trabajadas: "))
             descripcion = input("Descripción del trabajo: ")
+
+            fecha = datetime.date.today()
 
             query = """
             INSERT INTO ecotech_solutions.registros_tiempo
@@ -124,9 +126,9 @@ def registrar_horas():
             )
             conn.commit()
 
-            print(colored("Horas registradas correctamente", "green"))
+            print(colored("[+] Horas registradas correctamente", "green"))
 
-            continuar = input("¿Desea registrar otro proyecto? (si/no): ").lower()
+            continuar = input("[+] ¿Desea registrar horas en otro proyecto? (si/no): ").lower()
             if continuar != "si":
                 break
 

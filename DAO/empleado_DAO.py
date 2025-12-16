@@ -1,15 +1,8 @@
 from DTO.Empleado import Empleado
 from DAO.Conn import Connection
-from dotenv import load_dotenv
+from config import DB_CONF
 from termcolor import colored
-import os
-
-load_dotenv()
-host = os.getenv("DB_HOST")
-user = os.getenv("DB_USER")
-psw = os.getenv("DB_PASSWORD")
-db= os.getenv("DB_NAME")
-
+import datetime
 
 def registrar_empleado() -> bool:
     conn = None
@@ -18,12 +11,13 @@ def registrar_empleado() -> bool:
         apellido = input(colored('[+] Ingresa el Apellido: ','grey'))
         correo = input(colored('[+] Ingresa el Correo: ','grey'))
         telefono = input(colored('[+] Ingresa el telefono: ','grey'))
-        date = input(colored('[+] Ingresa la fecha de contrato: ','grey'))
         salario = input(colored('[+] Ingresa el Salario: ','grey'))
+
+        date = datetime.date.today()
 
         e=Empleado(nombre,apellido, correo, telefono, date, salario)
 
-        conn = Connection(host,user,psw,db)
+        conn = Connection(**DB_CONF)
         query_p = "INSERT INTO ecotech_solutions.personas (nombre, apellido, correo, telefono) VALUES (%s, %s, %s, %s)"
         conn.execute_query(query=query_p, params=(e.nombre, e.apellido, e.correo, e.telefono))
 
@@ -45,9 +39,8 @@ def registrar_empleado() -> bool:
 
 def mostrar_empleados() -> None:
     conn = None
-
     try:
-        conn = Connection(host,user, psw, db)
+        conn = Connection(**DB_CONF)
         query = """
         SELECT
         p.nombre,
@@ -55,18 +48,19 @@ def mostrar_empleados() -> None:
         p.telefono,
         e.fecha_contrato,
         e.salario,
-        d.nombre
+        d.nombre,
+        e.id
         FROM ecotech_solutions.personas p
             JOIN ecotech_solutions.empleados e ON p.id = e.id
-            JOIN ecotech_solutions.departamentos d ON e.departamento_id = d.id;
+            LEFT JOIN ecotech_solutions.departamentos d ON e.departamento_id = d.id;
         """
         cursor = conn.execute_query(query=query)
         data = cursor.fetchall()
 
-        print(colored('\n[+] Listando Empleados del sistema:\n\n','green'))
+        print(colored('\n[+] Listando Empleados del sistema:\n','green'))
 
         for fila in data:
-            print(colored(f'Empleado: {fila[0]} {fila[1]} || Telefono: {fila[2]} || Fecha Contrato: {fila[3]} ||  Salario: {fila[4]} || Departamento: {fila[5]}','gray'))
+            print(colored(f'ID: {fila[6]} || Empleado: {fila[0]} {fila[1]} || Telefono: {fila[2]} || Fecha Contrato: {fila[3]} ||  Salario: {fila[4]} || Departamento: {fila[5]}\n','gray'))
 
     except Exception as e:
         print(colored(f'[+] Error en la base de datos {e}','red'))
@@ -78,7 +72,7 @@ def mostrar_empleados() -> None:
 def buscar_empleados(id_buscar:int):
     conn = None
     try:
-        conn = Connection(host=host, password=psw, db=db, user=user)
+        conn = Connection(**DB_CONF)
         query = """
         SELECT
             p.nombre,
@@ -86,7 +80,8 @@ def buscar_empleados(id_buscar:int):
             p.telefono,
             e.fecha_contrato,
             e.salario,
-            d.nombre
+            d.nombre,
+            e.id
         FROM ecotech_solutions.personas p
                  JOIN ecotech_solutions.empleados e ON p.id = e.id
                  Left JOIN ecotech_solutions.departamentos d ON e.departamento_id = d.id
@@ -104,33 +99,31 @@ def buscar_empleados(id_buscar:int):
             conn.disconnect()
 
 
-def modificar_empleado(id_empleado:int, empleado:tuple) -> bool: # recibe el empleado Nuevo
+def modificar_empleado(id_empleado:int, empleado:list) -> bool: # recibe el empleado Nuevo
     conn = None
     try:
-        conn = Connection(host=host, password=psw, db=db, user=user)
+        conn = Connection(**DB_CONF)
         # modificar a la persona
         query = """
         UPDATE ecotech_solutions.personas
-        SET nombre= %s, apellido = %s, correo=%s, telefono=%s
+        SET nombre= %s, apellido = %s, telefono=%s
         WHERE id = %s"""
-        params = (empleado[0], empleado[1], empleado[2], empleado[3], id_empleado)
+        params = (empleado[0], empleado[1], empleado[2], id_empleado)
         conn.execute_query(query=query, params=params)
-        print('a')
 
         # modificar al empleado
         query = """
         UPDATE ecotech_solutions.empleados
         SET salario=%s
         WHERE id = %s"""
-        params = (empleado[4], id_empleado)
+        params = (empleado[3], id_empleado)
         conn.execute_query(query=query, params=params)
-        print('b')
         conn.commit()
         return True
 
     except Exception as x:
         conn.rollback()
-        print(colored(f'[+] Error en la base de datos {x}', 'red'))
+        print(colored(f'[X] Error en la base de datos {x}', 'red'))
         return False
 
     finally:
@@ -138,8 +131,8 @@ def modificar_empleado(id_empleado:int, empleado:tuple) -> bool: # recibe el emp
             conn.disconnect()
 
 def eliminar_empleado(id_to_delete):
-    conn = Connection(host=host, password=psw, db=db,user=user)
     try:
+        conn = Connection(**DB_CONF)
         # Elimina a la persona
         query = "DELETE FROM ecotech_solutions.personas WHERE id=%s"
         conn.execute_query(query=query, params=(id_to_delete,) )
@@ -160,4 +153,5 @@ def eliminar_empleado(id_to_delete):
             conn.disconnect()
 
 if __name__ == '__main__':
-    registrar_empleado()
+#    registrar_empleado()
+    mostrar_empleados()

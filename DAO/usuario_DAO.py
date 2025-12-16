@@ -1,53 +1,45 @@
 from DTO.Usuario import Usuario
 from DAO.Conn import Connection
 from DTO.Hash import Hash
-from dotenv import load_dotenv
+from config import DB_CONF
 from termcolor import colored
 
-import os
-
-load_dotenv()
-host = os.getenv("DB_HOST")
-username = os.getenv("DB_USER")
-psw = os.getenv("DB_PASSWORD")
-db= os.getenv("DB_NAME")
 
 def generate_psw()->str:
-
     while True:
         psw = input('[+] Introduce la Contrassenia: ')
         new_password_val = input('[+] repite la  Contrassenia: ')
 
         if psw != new_password_val:
-            print('\n[+] Las contrasennias no coinciden.\n')
+            print('\n[+] Las contraseñas no coinciden.\n')
         else:
-            return psw
+            return Hash().hash_text(psw)
+
 
 def registrar_usuario()-> bool:
     conn = None
-
     try:
+        conn = Connection(**DB_CONF)
+
         nombre = input(colored('[+] Ingresa el nombre: ', 'grey'))
         apellido = input(colored('[+] Ingresa el Apellido: ', 'grey'))
         correo = input(colored('[+] Ingresa el Correo: ', 'grey'))
         telefono = input(colored('[+] Ingresa el telefono: ', 'grey'))
-        salario = input(colored('[+] Ingresa el Salario: ', 'grey'))
+
         password = generate_psw()
+        u = Usuario(nombre, apellido, correo, telefono, password)
 
-        u = Usuario(nombre, apellido, correo, telefono,salario, password)
-
-
-        # modificar a la persona
-        conn = Connection(host=host, user=username, password=psw, db=db)
+        # Insertar en Persona
+        conn = Connection(**DB_CONF)
         query = "INSERT INTO ecotech_solutions.personas(nombre, apellido, correo, telefono) VALUES (%s,%s,%s,%s)"
         params = (u.nombre, u.apellido, u.correo, u.telefono)
         conn.execute_query(query=query,params=params)
 
         id_generado = conn.cursor.lastrowid
 
-        # modicar al Usuario
+        # Insertar en Usuario
         query = "INSERT INTO ecotech_solutions.usuarios(id, clave) VALUES (%s,%s)"
-        conn.execute_query(query=query, params=(id_generado, u.clave))
+        conn.execute_query(query=query, params=(id_generado, password))
 
         conn.commit()
         return True
@@ -63,7 +55,7 @@ def registrar_usuario()-> bool:
 def mostrar_usuarios() -> None:
     conn = None
     try:
-        conn = Connection(host=host, user=username, password=psw, db=db)
+        conn = Connection(**DB_CONF)
         query = """SELECT p.id, p.nombre, p.apellido FROM ecotech_solutions.personas p
                 JOIN ecotech_solutions.usuarios u ON p.id = u.id"""
         cursor = conn.execute_query(query=query)
@@ -84,21 +76,43 @@ def mostrar_usuarios() -> None:
 def  buscar_usuario(name):
     conn = None
     try:
-        conn = Connection(host=host, user=username, db=db, password=psw)
-        query= """
+        conn = Connection(**DB_CONF)
+        es_id = isinstance(name, int) or (isinstance(name, str) and name.isdigit())
+        if es_id:
+            name = int(name)
+            query= """
                SELECT 
                    p.nombre,
                    p.apellido,
                    p.correo,
                    p.telefono,
                    e.salario,
-                   u.acceso
+                   u.clave,
+                   a.acceso
                 from ecotech_solutions.personas p
-                   JOIN ecotech_solutions.empleados e ON p.id=e.id
-                   JOIN ecotech_solutions.usuarios u ON u.id = p.id
+                   LEFT JOIN ecotech_solutions.empleados e ON p.id=e.id
+                    JOIN ecotech_solutions.usuarios u ON u.id = p.id
+                   LEFT JOIN ecotech_solutions.permisos_usuario a ON a.usuario_id=  u.id
                WHERE p.id = %s;"""
+        else:
+            query= """
+                   SELECT
+                       p.nombre,
+                       p.apellido,
+                       p.correo,
+                       p.telefono,
+                       e.salario,
+                       u.clave,
+                       a.acceso
+                   from ecotech_solutions.personas p
+                            LEFT JOIN ecotech_solutions.empleados e ON p.id=e.id
+                            JOIN ecotech_solutions.usuarios u ON u.id = p.id
+                            Left JOIN ecotech_solutions.permisos_usuario a ON a.usuario_id=  u.id
+                   WHERE p.nombre = %s;"""
+
         cursor = conn.execute_query(query=query, params=(name,))
         data = cursor.fetchone()
+
         if data:
             return data
         else:
@@ -114,23 +128,21 @@ def  buscar_usuario(name):
 def modificar_usuario(id_usuario, user:list):
     conn = None
     try:
-        conn = Connection(host=host, password=psw, db=db, user=username)
+        conn = Connection(**DB_CONF)
         # modificar a la persona
         query = """
         UPDATE ecotech_solutions.personas SET nombre= %s, apellido = %s, correo=%s, telefono=%s WHERE id = %s"""
         params = (user[0], user[1], user[2], user[3], id_usuario)
         conn.execute_query(query=query, params=params)
 
-
-        print(len(user))
-        if len(user)==6:
+        if len(user)==5:
 
             # modificar al user
             query = """
             UPDATE ecotech_solutions.usuarios
             SET clave=%s
             WHERE id = %s"""
-            conn.execute_query(query=query, params=(user[5], id_usuario))
+            conn.execute_query(query=query, params=(user[4], id_usuario))
             conn.commit()
             return True
 
@@ -147,7 +159,7 @@ def modificar_usuario(id_usuario, user:list):
             conn.disconnect()
 
 def eliminar_usuario(id_to_delete):
-    conn = Connection(host=host, password=psw, db=db,user=username)
+    conn = Connection(**DB_CONF)
     try:
         # Elimina a la persona
         query = "DELETE FROM ecotech_solutions.personas WHERE id=%s"
@@ -170,5 +182,5 @@ def eliminar_usuario(id_to_delete):
 
 if __name__ == '__main__':
 
-    buscar_usuario('admin')
+    buscar_usuario('pepe')
 

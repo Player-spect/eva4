@@ -1,15 +1,7 @@
 from DTO.Departamento import Departamento
 from DAO.Conn import Connection
-from dotenv import load_dotenv
+from config import DB_CONF
 from termcolor import colored
-from Presentacion.menu.clear_terminal import clear_terminal
-import os
-
-load_dotenv()
-host = os.getenv("DB_HOST")
-user = os.getenv("DB_USER")
-psw = os.getenv("DB_PASSWORD")
-db = os.getenv("DB_NAME")
 
 def registrar_departamento() -> bool:
     """Funcion para registrar Departamentos"""
@@ -32,7 +24,7 @@ def registrar_departamento() -> bool:
     d = Departamento(nombre=nombre_d, gerente_id=gerente_id)
     conn = None
     try:
-        conn = Connection(host=host, password=psw, db=db, user=user)
+        conn = Connection(**DB_CONF)
         query = """
         INSERT INTO ecotech_solutions.departamentos
         (nombre, gerente_id)
@@ -58,7 +50,7 @@ def mostrar_departamentos() -> None:
     """Funcion para Mostrar Departamento"""
     conn = None
     try:
-        conn = Connection(host=host, password=psw, db=db, user=user)
+        conn = Connection(**DB_CONF)
         query = """
         SELECT
             d.id,
@@ -66,8 +58,8 @@ def mostrar_departamentos() -> None:
             p.nombre,
             p.apellido
         FROM ecotech_solutions.departamentos d
-        JOIN ecotech_solutions.empleados e ON d.gerente_id = e.id
-        JOIN ecotech_solutions.personas p ON e.id = p.id;
+        LEFT JOIN ecotech_solutions.empleados e ON d.gerente_id = e.id
+        LEfT JOIN ecotech_solutions.personas p ON e.id = p.id;
         """
 
         cursor = conn.execute_query(query=query)
@@ -77,7 +69,7 @@ def mostrar_departamentos() -> None:
 
         for fila in data:
             print(colored(
-                f'ID: {fila[0]} || Departamento: {fila[1]} || '
+                f'\nID: {fila[0]} || Departamento: {fila[1]} || '
                 f'Gerente: {fila[2]} {fila[3]}',
                 'cyan'
             ))
@@ -93,7 +85,7 @@ def buscar_departamento(name_department: str):
     """Buscar Departamento"""
     conn = None
     try:
-        conn = Connection(host=host, password=psw, db=db, user=user)
+        conn = Connection(**DB_CONF)
 
         if name_department.isdigit():
             query = """
@@ -102,9 +94,9 @@ def buscar_departamento(name_department: str):
                            p.nombre, 
                            p.apellido
                     FROM ecotech_solutions.departamentos d
-                             JOIN ecotech_solutions.empleados e ON d.gerente_id = e.id
-                             JOIN ecotech_solutions.personas p ON e.id = p.id
-                    WHERE d.nombre = %s;"""
+                             LEFT JOIN ecotech_solutions.empleados e ON d.gerente_id = e.id
+                             LEFT JOIN ecotech_solutions.personas p ON e.id = p.id
+                    WHERE d.id = %s;"""
             params = (int(name_department,))
 
         else:
@@ -115,8 +107,8 @@ def buscar_departamento(name_department: str):
                 p.nombre,
                 p.apellido
             FROM ecotech_solutions.departamentos d
-            JOIN ecotech_solutions.empleados e ON d.gerente_id = e.id
-            JOIN ecotech_solutions.personas p ON e.id = p.id
+            LEFT JOIN ecotech_solutions.empleados e ON d.gerente_id = e.id
+            LEFT JOIN ecotech_solutions.personas p ON e.id = p.id
             WHERE d.nombre = %s;"""
 
             params = (name_department ,)
@@ -138,7 +130,7 @@ def modificar_departamento(id_departamento: int, departamento: tuple) -> bool:
     conn = None
     try:
 
-        conn = Connection(host=host, password=psw, db=db, user=user)
+        conn = Connection(**DB_CONF)
         query = """
         UPDATE ecotech_solutions.departamentos
         SET nombre = %s, gerente_id = %s
@@ -163,7 +155,7 @@ def eliminar_departamento(id_departamento: int) -> bool:
 
     conn = None
     try:
-        conn = Connection(host=host, password=psw, db=db, user=user)
+        conn = Connection(**DB_CONF)
         query = "DELETE FROM ecotech_solutions.departamentos WHERE id=%s"
         conn.execute_query(query=query, params=(id_departamento,))
         conn.commit()
